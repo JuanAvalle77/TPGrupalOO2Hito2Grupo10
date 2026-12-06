@@ -34,8 +34,11 @@ public class SecurityConfiguration {
 	@Bean
 	SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
 		return http
+				// Los endpoints JSON no usan formularios CSRF; siguen requiriendo autenticación.
+				.csrf(csrf -> csrf.ignoringRequestMatchers("/api/**"))
 				.authorizeHttpRequests(auth -> {
 					auth.requestMatchers("/css/**", "/js/**", "/imgs/**", "/vendor/**").permitAll();
+					auth.requestMatchers("/swagger-ui/**", "/v3/api-docs", "/v3/api-docs/**").permitAll();
 					auth.requestMatchers("/", "/index", "/login", "/registro/**", "/error/**").permitAll();
 					auth.requestMatchers("/admin/**").hasRole("ADMIN");
 					auth.requestMatchers("/responsable/**").hasRole("RESPONSABLE");
