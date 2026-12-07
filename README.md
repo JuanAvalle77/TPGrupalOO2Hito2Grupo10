@@ -324,7 +324,7 @@ El aporte de Federico incluye estos endpoints:
 
 | Responsable | Método y ruta | Filtros / datos | PR |
 |---|---|---|---|
-| Federico Acosta | `POST /api/pedidos` | Festival, unidad, fecha y platos con cantidades | PR pendiente |
-| Federico Acosta | `GET /api/pedidos` | `festivalId`, `unidadId` y `fecha` (formato `yyyy-MM-dd`) | PR pendiente |
+| Federico Acosta | `POST /api/pedidos` | Festival, unidad, fecha y platos con cantidades | [PR #11](https://github.com/JuanAvalle77/TPGrupalOO2Hito2Grupo10/pull/11) |
+| Federico Acosta | `GET /api/pedidos` | `festivalId`, `unidadId` y `fecha` (formato `yyyy-MM-dd`) | [PR #11](https://github.com/JuanAvalle77/TPGrupalOO2Hito2Grupo10/pull/11) |
 
 El `POST` reutiliza la regla existente de que los pedidos se cargan con fecha de hoy y cantidades positivas. Para probar las operaciones protegidas en Swagger, iniciar sesión primero en la aplicación; la sesión autenticada se comparte con la interfaz de Swagger.
