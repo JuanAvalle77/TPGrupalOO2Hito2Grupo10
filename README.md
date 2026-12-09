@@ -326,8 +326,8 @@ El aporte de Federico incluye estos endpoints:
 |---|---|---|---|
 | Federico Acosta | `POST /api/pedidos` | Festival, unidad, fecha y platos con cantidades | [PR #11](https://github.com/JuanAvalle77/TPGrupalOO2Hito2Grupo10/pull/11) |
 | Federico Acosta | `GET /api/pedidos` | `festivalId`, `unidadId` y `fecha` (formato `yyyy-MM-dd`) | [PR #11](https://github.com/JuanAvalle77/TPGrupalOO2Hito2Grupo10/pull/11) |
-| Juan Avalle | `POST /api/empleados` | Alta de cajero o cocinero con unidad, datos personales y tipo | PR por abrir |
-| Juan Avalle | `GET /api/empleados` | `unidadId`, `nombreApellido`, `dni`, `tipo` y `detalle` | PR por abrir |
+| Juan Avalle | `POST /api/empleados` | Alta de cajero o cocinero con unidad, datos personales y tipo | [PR #12](https://github.com/JuanAvalle77/TPGrupalOO2Hito2Grupo10/pull/12) |
+| Juan Avalle | `GET /api/empleados` | `unidadId`, `nombreApellido`, `dni`, `tipo` y `detalle` | [PR #12](https://github.com/JuanAvalle77/TPGrupalOO2Hito2Grupo10/pull/12) |
 
 El `POST` reutiliza la regla existente de que los pedidos se cargan con fecha de hoy y cantidades positivas. Para probar las operaciones protegidas en Swagger, iniciar sesión primero en la aplicación; la sesión autenticada se comparte con la interfaz de Swagger.
 
