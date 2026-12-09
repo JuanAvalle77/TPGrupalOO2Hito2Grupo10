@@ -11,10 +11,23 @@ import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.security.web.csrf.CookieCsrfTokenRepository;
+import org.springframework.security.web.csrf.CsrfToken;
+import org.springframework.security.web.csrf.CsrfTokenRequestAttributeHandler;
+import org.springframework.security.web.csrf.CsrfTokenRequestHandler;
 import org.springframework.security.web.SecurityFilterChain;
+import org.springframework.security.web.csrf.XorCsrfTokenRequestAttributeHandler;
+import org.springframework.security.web.authentication.HttpStatusEntryPoint;
+import org.springframework.security.web.util.matcher.AntPathRequestMatcher;
+import org.springframework.http.HttpStatus;
+import org.springframework.util.StringUtils;
 
 import com.unla.epicentrogourmet.helpers.ViewRouteHelper;
 import com.unla.epicentrogourmet.services.implementation.UserService;
+
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
+import java.util.function.Supplier;
 
 /**
  * Seguridad: cada rol accede solo a su zona (/admin, /responsable, /empleado).
@@ -34,8 +47,9 @@ public class SecurityConfiguration {
 	@Bean
 	SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
 		return http
-				// Los endpoints JSON no usan formularios CSRF; siguen requiriendo autenticación.
-				.csrf(csrf -> csrf.ignoringRequestMatchers("/api/**"))
+				.csrf(csrf -> csrf
+						.csrfTokenRepository(CookieCsrfTokenRepository.withHttpOnlyFalse())
+						.csrfTokenRequestHandler(new SpaCsrfTokenRequestHandler()))
 				.authorizeHttpRequests(auth -> {
 					auth.requestMatchers("/css/**", "/js/**", "/imgs/**", "/vendor/**").permitAll();
 					auth.requestMatchers("/swagger-ui/**", "/v3/api-docs", "/v3/api-docs/**").permitAll();
@@ -45,6 +59,8 @@ public class SecurityConfiguration {
 					auth.requestMatchers("/empleado/**").hasRole("EMPLEADO");
 					auth.anyRequest().authenticated();
 				})
+				.exceptionHandling(exceptions -> exceptions.defaultAuthenticationEntryPointFor(
+						new HttpStatusEntryPoint(HttpStatus.UNAUTHORIZED), new AntPathRequestMatcher("/api/**")))
 				.formLogin(login -> {
 					login.loginPage(ViewRouteHelper.LOGIN_URL);
 					login.loginProcessingUrl("/loginprocess");
@@ -60,6 +76,28 @@ public class SecurityConfiguration {
 					logout.permitAll();
 				})
 				.build();
+	}
+
+	/** Acepta el token simple del cookie XSRF-TOKEN en el header que usa Swagger UI. */
+	static final class SpaCsrfTokenRequestHandler implements CsrfTokenRequestHandler {
+		private final CsrfTokenRequestHandler xorHandler = new XorCsrfTokenRequestAttributeHandler();
+		private final CsrfTokenRequestHandler plainHandler = new CsrfTokenRequestAttributeHandler();
+
+		@Override
+		public void handle(HttpServletRequest request, HttpServletResponse response,
+				Supplier<CsrfToken> csrfToken) {
+			xorHandler.handle(request, response, csrfToken);
+			// Materializa el token diferido para que CookieCsrfTokenRepository lo envíe al navegador.
+			csrfToken.get();
+		}
+
+		@Override
+		public String resolveCsrfTokenValue(HttpServletRequest request, CsrfToken csrfToken) {
+			String headerValue = request.getHeader(csrfToken.getHeaderName());
+			return StringUtils.hasText(headerValue)
+					? plainHandler.resolveCsrfTokenValue(request, csrfToken)
+					: xorHandler.resolveCsrfTokenValue(request, csrfToken);
+		}
 	}
 
 	@Bean

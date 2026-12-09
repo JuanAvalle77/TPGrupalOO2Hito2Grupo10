@@ -328,3 +328,5 @@ El aporte de Federico incluye estos endpoints:
 | Federico Acosta | `GET /api/pedidos` | `festivalId`, `unidadId` y `fecha` (formato `yyyy-MM-dd`) | [PR #11](https://github.com/JuanAvalle77/TPGrupalOO2Hito2Grupo10/pull/11) |
 
 El `POST` reutiliza la regla existente de que los pedidos se cargan con fecha de hoy y cantidades positivas. Para probar las operaciones protegidas en Swagger, iniciar sesión primero en la aplicación; la sesión autenticada se comparte con la interfaz de Swagger.
+
+Los endpoints de pedidos aceptan responsables y empleados autenticados, y cada usuario solo puede consultar o cargar pedidos para una unidad propia o a la que esté asignado. La protección CSRF permanece activa: Swagger UI obtiene el cookie `XSRF-TOKEN` y envía su valor en el header `X-XSRF-TOKEN` al ejecutar operaciones.
