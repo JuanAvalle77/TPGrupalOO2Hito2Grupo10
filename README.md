@@ -326,7 +326,11 @@ El aporte de Federico incluye estos endpoints:
 |---|---|---|---|
 | Federico Acosta | `POST /api/pedidos` | Festival, unidad, fecha y platos con cantidades | [PR #11](https://github.com/JuanAvalle77/TPGrupalOO2Hito2Grupo10/pull/11) |
 | Federico Acosta | `GET /api/pedidos` | `festivalId`, `unidadId` y `fecha` (formato `yyyy-MM-dd`) | [PR #11](https://github.com/JuanAvalle77/TPGrupalOO2Hito2Grupo10/pull/11) |
+| Juan Avalle | `POST /api/empleados` | Alta de cajero o cocinero con unidad, datos personales y tipo | PR por abrir |
+| Juan Avalle | `GET /api/empleados` | `unidadId`, `nombreApellido`, `dni`, `tipo` y `detalle` | PR por abrir |
 
 El `POST` reutiliza la regla existente de que los pedidos se cargan con fecha de hoy y cantidades positivas. Para probar las operaciones protegidas en Swagger, iniciar sesión primero en la aplicación; la sesión autenticada se comparte con la interfaz de Swagger.
 
 Los endpoints de pedidos aceptan responsables y empleados autenticados, y cada usuario solo puede consultar o cargar pedidos para una unidad propia o a la que esté asignado. La protección CSRF permanece activa: Swagger UI obtiene el cookie `XSRF-TOKEN` y envía su valor en el header `X-XSRF-TOKEN` al ejecutar operaciones.
+
+El POST de empleados reutiliza las validaciones del alta existente y envía las credenciales por email. Si el SMTP no está configurado, el mensaje se registra en la consola para desarrollo. Ambos endpoints requieren iniciar sesión como Responsable; el GET solo consulta empleados activos de una unidad a cargo.
