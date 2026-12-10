@@ -20,7 +20,9 @@ import org.springframework.security.web.csrf.CsrfFilter;
 import org.springframework.security.web.csrf.CsrfTokenRepository;
 import org.springframework.security.web.csrf.XorCsrfTokenRequestAttributeHandler;
 import org.springframework.security.web.authentication.HttpStatusEntryPoint;
+import org.springframework.security.web.authentication.LoginUrlAuthenticationEntryPoint;
 import org.springframework.security.web.util.matcher.AntPathRequestMatcher;
+import org.springframework.security.web.util.matcher.NegatedRequestMatcher;
 import org.springframework.http.HttpStatus;
 import org.springframework.util.StringUtils;
 import org.springframework.web.filter.OncePerRequestFilter;
@@ -67,7 +69,10 @@ public class SecurityConfiguration {
 					auth.anyRequest().authenticated();
 				})
 				.exceptionHandling(exceptions -> exceptions.defaultAuthenticationEntryPointFor(
-						new HttpStatusEntryPoint(HttpStatus.UNAUTHORIZED), new AntPathRequestMatcher("/api/**")))
+						new HttpStatusEntryPoint(HttpStatus.UNAUTHORIZED), new AntPathRequestMatcher("/api/**"))
+					.defaultAuthenticationEntryPointFor(
+						new LoginUrlAuthenticationEntryPoint(ViewRouteHelper.LOGIN_URL),
+						new NegatedRequestMatcher(new AntPathRequestMatcher("/api/**"))))
 				.formLogin(login -> {
 					login.loginPage(ViewRouteHelper.LOGIN_URL);
 					login.loginProcessingUrl("/loginprocess");
@@ -101,7 +106,10 @@ public class SecurityConfiguration {
 		@Override
 		protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response, FilterChain chain)
 				throws ServletException, IOException {
-			if ("GET".equals(request.getMethod()) && csrfTokenRepository.loadToken(request) == null) {
+			boolean cookieAlreadyAdded = response.getHeaders("Set-Cookie").stream()
+					.anyMatch(cookie -> cookie.startsWith("XSRF-TOKEN="));
+			if ("GET".equals(request.getMethod()) && !cookieAlreadyAdded
+					&& csrfTokenRepository.loadToken(request) == null) {
 				CsrfToken token = csrfTokenRepository.generateToken(request);
 				csrfTokenRepository.saveToken(token, request, response);
 			}
