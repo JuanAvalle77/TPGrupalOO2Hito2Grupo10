@@ -329,8 +329,31 @@ El aporte de Federico incluye estos endpoints:
 | Juan Avalle | `POST /api/empleados` | Alta de cajero o cocinero con unidad, datos personales y tipo | [PR #12](https://github.com/JuanAvalle77/TPGrupalOO2Hito2Grupo10/pull/12) |
 | Juan Avalle | `GET /api/empleados` | `unidadId`, `nombreApellido`, `dni`, `tipo` y `detalle` | [PR #12](https://github.com/JuanAvalle77/TPGrupalOO2Hito2Grupo10/pull/12) |
 
-El `POST` reutiliza la regla existente de que los pedidos se cargan con fecha de hoy y cantidades positivas. Para probar las operaciones protegidas en Swagger, iniciar sesión primero en la aplicación; la sesión autenticada se comparte con la interfaz de Swagger.
+El `POST /api/pedidos` reutiliza la regla existente de que los pedidos se cargan con fecha de hoy y cantidades positivas. Para probar las operaciones protegidas en Swagger, iniciar sesión primero en la aplicación; la sesión autenticada se comparte con la interfaz de Swagger.
 
 Los endpoints de pedidos aceptan responsables y empleados autenticados, y cada usuario solo puede consultar o cargar pedidos para una unidad propia o a la que esté asignado. La protección CSRF permanece activa: Swagger UI obtiene el cookie `XSRF-TOKEN` y envía su valor en el header `X-XSRF-TOKEN` al ejecutar operaciones.
 
-El POST de empleados reutiliza las validaciones del alta existente y envía las credenciales por email. Si el SMTP no está configurado, el mensaje se registra en la consola para desarrollo. Ambos endpoints requieren iniciar sesión como Responsable; el GET solo consulta empleados activos de una unidad a cargo.
+El `POST /api/empleados` reutiliza las validaciones del alta existente y envía las credenciales por email. Ambos endpoints requieren iniciar sesión como Responsable; el GET solo consulta empleados activos de una unidad a cargo.
+
+### Prueba de la API de empleados en Swagger
+
+1. Iniciar la aplicación y autenticarse como Responsable en el sitio. Abrir después Swagger UI en la misma sesión.
+2. En `GET /api/empleados`, completar `unidadId` con una unidad a cargo. Se pueden combinar los filtros `nombreApellido`, `dni`, `tipo` (`CAJERO` o `COCINA`) y `detalle` (por ejemplo, `MANANA` o `COCINERO`).
+3. Para probar `POST /api/empleados`, usar una unidad propia y un email de prueba que no esté registrado. El alta envía las credenciales por email.
+
+Ejemplo de cuerpo para el POST:
+
+```json
+{
+  "unidadId": 1,
+  "nombre": "Ana",
+  "apellido": "Pérez",
+  "dni": 12345678,
+  "fechaNacimiento": "1995-03-10",
+  "fechaIngreso": "2020-01-01",
+  "email": "ana.prueba@example.com",
+  "contacto": "11-1234-5678",
+  "tipo": "CAJERO",
+  "turno": "MANANA"
+}
+```
