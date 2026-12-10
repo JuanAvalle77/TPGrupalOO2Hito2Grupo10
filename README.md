@@ -339,7 +339,7 @@ El `POST /api/empleados` reutiliza las validaciones del alta existente y envía 
 
 1. Iniciar la aplicación y autenticarse como Responsable en el sitio. Abrir después Swagger UI en la misma sesión.
 2. En `GET /api/empleados`, completar `unidadId` con una unidad a cargo. Se pueden combinar los filtros `nombreApellido`, `dni`, `tipo` (`CAJERO` o `COCINA`) y `detalle` (por ejemplo, `MANANA` o `COCINERO`).
-3. Para probar `POST /api/empleados`, usar una unidad propia y un email de prueba que no esté registrado. El alta envía las credenciales por email.
+3. Para probar `POST /api/empleados`, usar una unidad propia y reemplazar el email de ejemplo por una dirección real, accesible y todavía no registrada. El alta envía las credenciales por email, por lo que también debe estar configurado el SMTP.
 
 Ejemplo de cuerpo para el POST:
 
