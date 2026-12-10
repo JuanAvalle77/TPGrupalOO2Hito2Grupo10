@@ -17,6 +17,7 @@ Aplicación web para gestionar los festivales del predio Epicentro Gourmet: unid
 6. [Diagrama de clases](#diagrama-de-clases)
 7. [Casos de uso implementados y responsables](#casos-de-uso-implementados-y-responsables)
 8. [Cómo trabajar (ramas y Pull Requests)](#cómo-trabajar-ramas-y-pull-requests)
+9. [Hito 3: API REST con Swagger](#hito-3-api-rest-con-swagger)
 
 ## Grupo
 
@@ -292,3 +293,40 @@ Si hay conflicto en un archivo compartido (`layout.html`, el `index.html` de un 
 3. Credenciales solo por variables de entorno; nunca commitear contraseñas ni claves de aplicación.
 4. Si falta una entidad o un campo, avisar en el grupo antes de modificarla.
 5. Si el caso de uso agrega clases o métodos, actualizar el [diagrama de clases](diagrama/diagrama-clases-hito2.md).
+
+## Hito 3: API REST con Swagger
+
+El Hito 3 se desarrolla en la rama `api-rest`. Los controladores REST deben ubicarse en `com.unla.epicentrogourmet.controllers.api`, separados de los controladores MVC existentes.
+
+### Documentación y prueba interactiva
+
+- Swagger UI: <http://localhost:8080/swagger-ui/index.html>
+- Documento OpenAPI: <http://localhost:8080/v3/api-docs>
+- Estas rutas están permitidas en Spring Security para consultar la documentación sin iniciar sesión.
+
+### Requisitos por integrante
+
+Cada integrante implementa un controlador REST con, como mínimo:
+
+- Un endpoint `POST`.
+- Un endpoint `GET` que filtre por al menos tres parámetros.
+- Documentación y prueba de ambos endpoints desde Swagger UI.
+
+### Rama y Pull Requests
+
+1. `api-rest` es la rama de integración del Hito 3; no se desarrolla directamente sobre ella.
+2. Crear una rama por aporte desde `api-rest`, por ejemplo `PedidosApiFedericoAcosta`.
+3. Abrir un Pull Request desde esa rama con destino a `api-rest`.
+4. Agregar en este README una sección ApiRest con cada endpoint, su responsable y el enlace al PR.
+5. Revisar y probar los endpoints desde Swagger antes de integrar cada PR.
+
+El aporte de Federico incluye estos endpoints:
+
+| Responsable | Método y ruta | Filtros / datos | PR |
+|---|---|---|---|
+| Federico Acosta | `POST /api/pedidos` | Festival, unidad, fecha y platos con cantidades | [PR #11](https://github.com/JuanAvalle77/TPGrupalOO2Hito2Grupo10/pull/11) |
+| Federico Acosta | `GET /api/pedidos` | `festivalId`, `unidadId` y `fecha` (formato `yyyy-MM-dd`) | [PR #11](https://github.com/JuanAvalle77/TPGrupalOO2Hito2Grupo10/pull/11) |
+
+El `POST` reutiliza la regla existente de que los pedidos se cargan con fecha de hoy y cantidades positivas. Para probar las operaciones protegidas en Swagger, iniciar sesión primero en la aplicación; la sesión autenticada se comparte con la interfaz de Swagger.
+
+Los endpoints de pedidos aceptan responsables y empleados autenticados, y cada usuario solo puede consultar o cargar pedidos para una unidad propia o a la que esté asignado. La protección CSRF permanece activa: Swagger UI obtiene el cookie `XSRF-TOKEN` y envía su valor en el header `X-XSRF-TOKEN` al ejecutar operaciones.

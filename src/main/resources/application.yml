@@ -25,3 +25,9 @@ spring:
 app:
   mail:
     from: ${MAIL_USERNAME:no-reply@epicentrogourmet.local}
+
+# Swagger UI lee XSRF-TOKEN y lo envía en X-XSRF-TOKEN para las operaciones protegidas.
+springdoc:
+  swagger-ui:
+    csrf:
+      enabled: true
